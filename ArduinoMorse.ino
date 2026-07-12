@@ -13,6 +13,7 @@ const unsigned long debounceDelay = 20;
 const unsigned long dotDashThreshold = 200;  // mantener pulsado más que esto = raya
 const unsigned long letterGap = 500;
 const unsigned long wordGap = 3000;
+const unsigned long messageGap = 10000;
 
 // Variables de estado
 unsigned long pressedTime = 0;
@@ -20,6 +21,7 @@ unsigned long releasedTime = 0;
 bool isPressed = false;
 bool letterProcessed = true;
 bool wordProcessed = true;
+bool messageProcessed = true;
 
 String morseSequence = "";
 String decodedText = "";  // Búfer para la línea superior del LCD (máx. 16 caracteres)
@@ -56,7 +58,6 @@ void updateLcdUpperLine() {
         displayText = displayText.substring(displayText.length() - 16);
     }
     lcd.print(displayText);
-    // Borra cualquier espacio sobrante si el texto tiene menos de 16 caracteres
     for (int i = displayText.length(); i < 16; i++) lcd.print(" ");
 }
 
@@ -64,7 +65,6 @@ void updateLcdUpperLine() {
 void updateLcdLowerLine() {
     lcd.setCursor(0, 1);
     lcd.print(morseSequence);
-    // Borra el resto de la línea
     for (int i = morseSequence.length(); i < 16; i++) lcd.print(" ");
 }
 
@@ -73,15 +73,13 @@ void setup() {
     pinMode(ledPin, OUTPUT);
     pinMode(buzzerPin, OUTPUT);
 
-    // Inicializa el LCD I2C
     lcd.init();
-    lcd.backlight();  // Enciende la retroiluminación de la pantalla
+    lcd.backlight();
     lcd.clear();
 
     Serial.begin(9600);
-    Serial.println("--- Sistema listo. Introduzca código Morse ---");
+    Serial.println("--- Scrip is ready ---");
 
-    // Muestra el mensaje de bienvenida
     lcd.setCursor(0, 0);
     lcd.print("System Ready...");
     delay(1000);
@@ -101,6 +99,7 @@ void loop() {
             isPressed = true;
             letterProcessed = false;
             wordProcessed = false;
+            messageProcessed = false;
         }
     }
 
@@ -121,9 +120,8 @@ void loop() {
     // Tiempo entre letras superado: decodifica
     if (!isPressed && !letterProcessed && (currentTime - releasedTime > letterGap)) {
         char letter = decodeMorse(morseSequence);
-        Serial.print(letter);
         decodedText += letter;
-        if (decodedText.length() > 32) {           // mantiene el búfer acotado
+        if (decodedText.length() > 32) {
             decodedText = decodedText.substring(decodedText.length() - 32);
         }
         updateLcdUpperLine();
@@ -134,12 +132,22 @@ void loop() {
 
     // Tiempo entre palabras superado: añade un espacio
     if (!isPressed && !wordProcessed && (currentTime - releasedTime > wordGap)) {
-        Serial.print(" ");
         decodedText += " ";
         if (decodedText.length() > 32) {
             decodedText = decodedText.substring(decodedText.length() - 32);
         }
         updateLcdUpperLine();
         wordProcessed = true;
+    }
+
+    if (!isPressed && !messageProcessed && (currentTime - releasedTime > messageGap)) {
+        if (decodedText.length() > 0) {
+            decodedText.trim();
+            Serial.println(decodedText);
+            
+            decodedText = "";
+            updateLcdUpperLine();
+        }
+        messageProcessed = true;
     }
 }
