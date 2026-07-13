@@ -4,8 +4,8 @@ from supabase import create_client, Client
 
 # --- НАСТРОЙКИ SUPABASE ---
 # Возьмите эти данные из настроек вашего проекта Supabase (Project Settings -> API)
-SUPABASE_URL = "https://xqzpufqfrehbxcbcxydw.supabase.co"
-SUPABASE_KEY = "sb_publishable_FetyL2mWIUbIjkRQYZGxIw_O2iB9lHq"
+SUPABASE_URL = "https://ndxfcpudqgvutbeweubp.supabase.co"
+SUPABASE_KEY = "sb_publishable_vTlF12zl4t5sZzW5kGgy4w_O2H7QKpw"
 
 try:
     supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
